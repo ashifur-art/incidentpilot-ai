@@ -13,7 +13,7 @@ from domain.entities.user import User
 from domain.enums.incident_enums import IncidentSeverity, IncidentStatus
 from domain.enums.user_enums import UserRole
 from domain.exceptions.auth_exceptions import DuplicateEmailError, InvalidCredentialsError
-from domain.exceptions.incident_exceptions import ForbiddenIncidentAccessError
+from domain.exceptions.incident_exceptions import ForbiddenIncidentAccessError, IncidentNotFoundError
 from infrastructure.database.session import get_db_session
 from infrastructure.security.jwt_token_service import JwtTokenService
 from infrastructure.security.password_hasher_impl import BcryptPasswordHasher
@@ -64,7 +64,10 @@ class FakeIncidentUseCases:
         return list(self.items.values())
 
     async def get_incident(self, incident_id: UUID) -> Incident:
-        return self.items[incident_id]
+        inc = self.items.get(incident_id)
+        if inc is None:
+            raise IncidentNotFoundError(incident_id)
+        return inc
 
     async def update_incident(self, incident_id: UUID, payload, *, actor_id=None, actor_role=None) -> Incident:
         inc = self.items[incident_id]
@@ -251,9 +254,23 @@ async def test_rbac_viewer_responder_admin(client) -> None:
     )
     assert r_r_del.status_code == 204
 
-    # Admin can DELETE -> 204
-    r_a_del = await ac.delete(
+    # Already deleted incident -> 404
+    r_missing_del = await ac.delete(
         f"/api/v1/incidents/{inc_id}",
+        headers={"Authorization": f"Bearer {a_tok}"},
+    )
+    assert r_missing_del.status_code == 404
+
+    # Admin can create and DELETE -> 204
+    r_a_post = await ac.post(
+        "/api/v1/incidents",
+        json=incident_body,
+        headers={"Authorization": f"Bearer {a_tok}"},
+    )
+    assert r_a_post.status_code == 201
+    a_inc_id = r_a_post.json()["id"]
+    r_a_del = await ac.delete(
+        f"/api/v1/incidents/{a_inc_id}",
         headers={"Authorization": f"Bearer {a_tok}"},
     )
     assert r_a_del.status_code == 204
