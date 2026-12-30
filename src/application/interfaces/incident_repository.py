@@ -1,4 +1,4 @@
-﻿from abc import ABC, abstractmethod
+from abc import ABC, abstractmethod
 from uuid import UUID
 
 from domain.entities.incident import Incident

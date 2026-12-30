@@ -1,4 +1,4 @@
-﻿class AuthError(Exception):
+class AuthError(Exception):
     """Base exception for authentication and authorization errors."""
 
 

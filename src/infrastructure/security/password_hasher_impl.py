@@ -1,4 +1,4 @@
-﻿import bcrypt
+import bcrypt
 
 from application.interfaces.password_hasher import PasswordHasher
 

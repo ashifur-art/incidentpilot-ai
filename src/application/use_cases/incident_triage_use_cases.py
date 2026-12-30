@@ -1,4 +1,4 @@
-﻿from uuid import UUID
+from uuid import UUID
 
 from application.interfaces.ai_triage_service import AITriageService, TriageResult
 from application.interfaces.incident_repository import IncidentRepository

@@ -1,4 +1,4 @@
-﻿from collections.abc import Callable, Coroutine
+from collections.abc import Callable, Coroutine
 from typing import Any
 from uuid import UUID
 

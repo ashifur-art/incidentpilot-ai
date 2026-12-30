@@ -18,3 +18,9 @@
 - Settings & DI Factory (src/infrastructure/ai/triage_factory.py): TriageSettings.from_env() and build_triage_service() supporting TRIAGE_PROVIDER, TRIAGE_TIMEOUT_SECONDS, TRIAGE_FAILURE_THRESHOLD, and TRIAGE_COOLDOWN_SECONDS.
 - Database Migrations (Neon / PostgreSQL + asyncpg): Async Alembic setup (alembic/env.py) adding incidents.created_by (UUID, nullable, indexed) with URL/SSL sanitization.
 - Unit Tests: tests/unit/test_triage_factory.py covering defaults, env normalization, missing LLM client fallback, and LangGraphTriageAdapter wiring.
+
+### Quick Commands
+- pytest: PYTHONPATH=src .venv/Scripts/python.exe -m pytest -q
+- alembic head: .venv/Scripts/python.exe -m alembic upgrade head
+- alembic current: .venv/Scripts/python.exe -m alembic current
+

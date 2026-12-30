@@ -1,4 +1,4 @@
-﻿from datetime import datetime, timezone
+from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
 from application.dtos.incident_dtos import IncidentCreateDTO, IncidentUpdateDTO

@@ -1,4 +1,4 @@
-﻿from domain.entities.incident import Incident
+from domain.entities.incident import Incident
 from domain.enums.incident_enums import IncidentSeverity
 from application.interfaces.ai_triage_service import AITriageService, TriageResult
 

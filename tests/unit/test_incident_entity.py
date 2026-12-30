@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 
 from domain.entities.incident import Incident
 from domain.enums.incident_enums import IncidentSeverity, IncidentStatus
