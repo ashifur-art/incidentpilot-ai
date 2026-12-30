@@ -14,3 +14,12 @@ class ForbiddenIncidentAccessError(Exception):
         super().__init__(
             f"User {user_id} is not allowed to modify or delete incident {incident_id}"
         )
+
+
+class InvalidIncidentTransitionError(Exception):
+    def __init__(self, current_status: str, target_status: str) -> None:
+        self.current_status = current_status
+        self.target_status = target_status
+        super().__init__(
+            f"Invalid incident status transition: {current_status} -> {target_status}"
+        )
