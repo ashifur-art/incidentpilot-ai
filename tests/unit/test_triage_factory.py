@@ -63,6 +63,8 @@ def test_build_triage_service_returns_langgraph_adapter_with_config() -> None:
 
     service = build_triage_service(fallback, llm_client=llm, settings=settings)
     assert isinstance(service, LangGraphTriageAdapter)
-    assert service.timeout_seconds == 3.5
-    assert service.failure_threshold == 2
-    assert service.cooldown_seconds == 15.0
+    assert service._llm is llm
+    assert service._fallback is fallback
+    assert service._timeout_seconds == 3.5
+    assert service._failure_threshold == 2
+    assert service._cooldown_seconds == 15.0
