@@ -1,8 +1,28 @@
+import json
 from functools import lru_cache
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+
+    cors_origins: str = "http://localhost:5173"
+
+    @property
+    def cors_origins_list(self) -> list[str]:
+        raw = (self.cors_origins or "").strip()
+        if not raw:
+            return ["http://localhost:5173"]
+        if raw.startswith("["):
+            try:
+                parsed = json.loads(raw)
+                if isinstance(parsed, list):
+                    items = [str(o).strip().rstrip("/") for o in parsed if str(o).strip()]
+                    return items or ["http://localhost:5173"]
+            except Exception:
+                pass
+        items = [o.strip().rstrip("/") for o in raw.split(",") if o.strip()]
+        return items or ["http://localhost:5173"]
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
