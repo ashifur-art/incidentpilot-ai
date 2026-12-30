@@ -1,4 +1,4 @@
-﻿from datetime import datetime, timezone
+from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
 import httpx
@@ -13,6 +13,7 @@ from domain.entities.user import User
 from domain.enums.incident_enums import IncidentSeverity, IncidentStatus
 from domain.enums.user_enums import UserRole
 from domain.exceptions.auth_exceptions import DuplicateEmailError, InvalidCredentialsError
+from domain.exceptions.incident_exceptions import ForbiddenIncidentAccessError
 from infrastructure.database.session import get_db_session
 from infrastructure.security.jwt_token_service import JwtTokenService
 from infrastructure.security.password_hasher_impl import BcryptPasswordHasher
@@ -41,7 +42,7 @@ class FakeIncidentUseCases:
     def __init__(self) -> None:
         self.items: dict[UUID, Incident] = {}
 
-    async def create_incident(self, payload) -> Incident:
+    async def create_incident(self, payload, *, created_by=None) -> Incident:
         now = datetime.now(timezone.utc)
         inc = Incident(
             id=uuid4(),
@@ -55,6 +56,8 @@ class FakeIncidentUseCases:
             updated_at=now,
         )
         self.items[inc.id] = inc
+        if created_by is not None:
+            inc.created_by = created_by
         return inc
 
     async def list_incidents(self, severity=None, status=None) -> list[Incident]:
@@ -63,14 +66,18 @@ class FakeIncidentUseCases:
     async def get_incident(self, incident_id: UUID) -> Incident:
         return self.items[incident_id]
 
-    async def update_incident(self, incident_id: UUID, payload) -> Incident:
+    async def update_incident(self, incident_id: UUID, payload, *, actor_id=None, actor_role=None) -> Incident:
         inc = self.items[incident_id]
         if payload.status is not None:
             inc.status = payload.status
         inc.updated_at = datetime.now(timezone.utc)
         return inc
 
-    async def delete_incident(self, incident_id: UUID) -> None:
+    async def delete_incident(self, incident_id, *, actor_id=None, actor_role=None):
+        inc = await self.get_incident(incident_id)
+        if actor_id is not None and actor_role is not None:
+            if not inc.can_modify(actor_id, is_admin=(actor_role == UserRole.ADMIN)):
+                raise ForbiddenIncidentAccessError(incident_id, actor_id)
         self.items.pop(incident_id, None)
 
 
@@ -242,7 +249,7 @@ async def test_rbac_viewer_responder_admin(client) -> None:
         f"/api/v1/incidents/{inc_id}",
         headers={"Authorization": f"Bearer {r_tok}"},
     )
-    assert r_r_del.status_code == 403
+    assert r_r_del.status_code == 204
 
     # Admin can DELETE -> 204
     r_a_del = await ac.delete(
@@ -250,4 +257,5 @@ async def test_rbac_viewer_responder_admin(client) -> None:
         headers={"Authorization": f"Bearer {a_tok}"},
     )
     assert r_a_del.status_code == 204
+
 
