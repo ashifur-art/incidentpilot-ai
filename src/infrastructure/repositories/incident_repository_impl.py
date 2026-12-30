@@ -23,6 +23,7 @@ class IncidentRepositoryImpl(IncidentRepository):
             severity=model.severity,
             status=model.status,
             error_log=model.error_log,
+            created_by=model.created_by,
             created_at=model.created_at,
             updated_at=model.updated_at,
         )
@@ -36,41 +37,43 @@ class IncidentRepositoryImpl(IncidentRepository):
             severity=incident.severity,
             status=incident.status,
             error_log=incident.error_log,
-            created_at=incident.created_at,
-            updated_at=incident.updated_at,
+            created_by=incident.created_by,
         )
         self._session.add(model)
         await self._session.commit()
         await self._session.refresh(model)
         return self._to_entity(model)
 
-    async def get_by_id(self, incident_id: UUID) -> Incident | None:
-        stmt = select(IncidentModel).where(IncidentModel.id == incident_id)
-        result = await self._session.execute(stmt)
-        model = result.scalar_one_or_none()
-        return self._to_entity(model) if model else None
-
-    async def list_all(
+    async def list(
         self,
-        *,
         severity: IncidentSeverity | None = None,
         status: IncidentStatus | None = None,
     ) -> list[Incident]:
-        stmt = select(IncidentModel).order_by(IncidentModel.created_at.desc())
+        stmt = select(IncidentModel)
         if severity is not None:
             stmt = stmt.where(IncidentModel.severity == severity)
         if status is not None:
             stmt = stmt.where(IncidentModel.status == status)
+        stmt = stmt.order_by(IncidentModel.created_at.desc())
+
         result = await self._session.execute(stmt)
-        models = result.scalars().all()
-        return [self._to_entity(m) for m in models]
+        rows = result.scalars().all()
+        return [self._to_entity(row) for row in rows]
+
+    async def get_by_id(self, incident_id: UUID) -> Incident | None:
+        result = await self._session.execute(
+            select(IncidentModel).where(IncidentModel.id == incident_id)
+        )
+        model = result.scalar_one_or_none()
+        return self._to_entity(model) if model else None
 
     async def update(self, incident: Incident) -> Incident:
-        stmt = select(IncidentModel).where(IncidentModel.id == incident.id)
-        result = await self._session.execute(stmt)
+        result = await self._session.execute(
+            select(IncidentModel).where(IncidentModel.id == incident.id)
+        )
         model = result.scalar_one_or_none()
         if model is None:
-            return incident
+            raise ValueError(f"IncidentModel not found: {incident.id}")
 
         model.title = incident.title
         model.service = incident.service
@@ -78,18 +81,17 @@ class IncidentRepositoryImpl(IncidentRepository):
         model.severity = incident.severity
         model.status = incident.status
         model.error_log = incident.error_log
-        model.updated_at = incident.updated_at
+        model.created_by = incident.created_by
 
         await self._session.commit()
         await self._session.refresh(model)
         return self._to_entity(model)
 
-    async def delete(self, incident_id: UUID) -> bool:
-        stmt = select(IncidentModel).where(IncidentModel.id == incident_id)
-        result = await self._session.execute(stmt)
+    async def delete(self, incident_id: UUID) -> None:
+        result = await self._session.execute(
+            select(IncidentModel).where(IncidentModel.id == incident_id)
+        )
         model = result.scalar_one_or_none()
-        if model is None:
-            return False
-        await self._session.delete(model)
-        await self._session.commit()
-        return True
+        if model is not None:
+            await self._session.delete(model)
+            await self._session.commit()

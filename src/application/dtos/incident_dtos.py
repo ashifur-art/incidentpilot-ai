@@ -7,18 +7,18 @@ from domain.enums.incident_enums import IncidentSeverity, IncidentStatus
 
 
 class IncidentCreateDTO(BaseModel):
-    title: str = Field(min_length=3, max_length=200)
-    service: str = Field(min_length=2, max_length=100)
-    environment: str = Field(min_length=2, max_length=50)
+    title: str = Field(..., min_length=3, max_length=200)
+    service: str = Field(..., min_length=2, max_length=120)
+    environment: str = Field(..., min_length=2, max_length=50)
     severity: IncidentSeverity
-    error_log: str = ""
+    error_log: str = Field(..., min_length=1)
 
 
 class IncidentUpdateDTO(BaseModel):
     title: str | None = Field(default=None, min_length=3, max_length=200)
     severity: IncidentSeverity | None = None
     status: IncidentStatus | None = None
-    error_log: str | None = None
+    error_log: str | None = Field(default=None, min_length=1)
 
 
 class IncidentResponseDTO(BaseModel):
@@ -31,5 +31,6 @@ class IncidentResponseDTO(BaseModel):
     severity: IncidentSeverity
     status: IncidentStatus
     error_log: str
-    created_at: datetime
-    updated_at: datetime
+    created_by: UUID | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None

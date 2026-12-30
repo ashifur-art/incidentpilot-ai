@@ -2,8 +2,13 @@
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.orm import DeclarativeBase
 
 from app.config import get_settings
+
+
+class Base(DeclarativeBase):
+    pass
 
 
 def _normalize_async_database_url(raw_url: str) -> tuple[str, dict]:
@@ -22,7 +27,7 @@ def _normalize_async_database_url(raw_url: str) -> tuple[str, dict]:
         connect_args["ssl"] = True
 
     cleaned_query = urlencode(query_params)
-    normalized_url = urlunsplit((parts.scheme, parts.netloc, parts.path, cleaned_query, parts.fragment))
+    normalized_url = urlunsplit((parts.scheme, parts.netloc, parts.path, cleaned_query, cleaned_fragment := parts.fragment))
     return normalized_url, connect_args
 
 

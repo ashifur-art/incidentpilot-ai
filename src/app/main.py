@@ -6,6 +6,7 @@ from app.config import get_settings
 from infrastructure.database.session import engine
 from presentation.api.v1.routers.auth import router as auth_router
 from presentation.api.v1.routers.incidents import router as incidents_router
+from presentation.api.v1.routers.triage import router as triage_router
 
 settings = get_settings()
 
@@ -16,12 +17,12 @@ async def lifespan(_: FastAPI):
     await engine.dispose()
 
 
-app = FastAPI(title=settings.app_name, version="0.2.0", lifespan=lifespan)
+app = FastAPI(title=settings.app_name, version="0.3.0", lifespan=lifespan)
 
 
 @app.get("/", tags=["Root"])
 async def root() -> dict[str, str]:
-    return {"app": settings.app_name, "version": "0.2.0", "docs": "/docs", "health": "/health"}
+    return {"app": settings.app_name, "version": "0.3.0", "docs": "/docs", "health": "/health"}
 
 
 @app.get("/health", tags=["Health"])
@@ -31,3 +32,4 @@ async def health_check() -> dict[str, str]:
 
 app.include_router(auth_router, prefix="/api/v1")
 app.include_router(incidents_router, prefix="/api/v1")
+app.include_router(triage_router, prefix="/api/v1")

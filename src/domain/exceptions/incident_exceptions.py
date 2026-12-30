@@ -1,17 +1,16 @@
-﻿class DomainError(Exception):
-    """Base exception for domain rule violations."""
+﻿from uuid import UUID
 
 
-class IncidentNotFoundError(DomainError):
-    def __init__(self, incident_id: str) -> None:
-        super().__init__(f"Incident with id '{incident_id}' was not found.")
+class IncidentNotFoundError(Exception):
+    def __init__(self, incident_id: UUID) -> None:
         self.incident_id = incident_id
+        super().__init__(f"Incident not found: {incident_id}")
 
 
-class InvalidIncidentTransitionError(DomainError):
-    def __init__(self, current_status: str, target_status: str) -> None:
+class ForbiddenIncidentAccessError(Exception):
+    def __init__(self, incident_id: UUID, user_id: UUID) -> None:
+        self.incident_id = incident_id
+        self.user_id = user_id
         super().__init__(
-            f"Cannot transition incident status from '{current_status}' to '{target_status}'."
+            f"User {user_id} is not allowed to modify or delete incident {incident_id}"
         )
-        self.current_status = current_status
-        self.target_status = target_status

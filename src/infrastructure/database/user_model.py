@@ -6,7 +6,7 @@ from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from domain.enums.user_enums import UserRole
-from infrastructure.database.models import Base
+from infrastructure.database.session import Base
 
 
 class UserModel(Base):
@@ -23,3 +23,4 @@ class UserModel(Base):
     )
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
